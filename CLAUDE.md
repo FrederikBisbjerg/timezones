@@ -15,7 +15,7 @@ Plain HTML, CSS and JavaScript: no build step, no runtime dependencies. Node 24 
 | `data.js` | Master table of zones, cities and countries, one entry per line (names and IANA zone IDs only) |
 | `sw.js` | Service worker: keeps the installed app working offline |
 | `manifest.webmanifest`, `icons/` | Install name and icons |
-| `tests/` | `node --test` files, found by glob: `time.test.mjs` (edge cases, round trips), `site.test.mjs` (worker, files, zones, CSP, sizes) |
+| `tests/` | `node --test` files, found by glob: `time.test.mjs` (edge cases, round trips), `site.test.mjs` (worker, files, zones, CSP, sizes), `tokens.test.mjs` (colour contrast) |
 | `.github/workflows/check.yml` | `npm run check` on every push; deploy to Pages from `main` after the check passes |
 | `scripts/hooks/pre-push` | Opt-in pre-push gate (`npm run hooks:install`) |
 | `.claude/launch.json` | Local preview server for Claude Code (`timezones-web`, port 8765) |
@@ -47,6 +47,16 @@ Search here before writing a date or time helper.
   `src/lib/security-headers.ts`. A meta tag always enforces and cannot carry `frame-ancestors`; test any change in a browser.
 - Code files: under 600 lines and 40 KB, no line over 200 characters (checked by the site test).
 - The repo is public: no private path, private repo name, Apple team or bundle ID, or personal detail in files, commit messages or pull request text.
+
+## Design rules
+
+- Colours come from the tokens in the two `:root` blocks of `index.html` (light, then dark). A new colour gets a token in both blocks.
+- Text passes 4.5:1 and icons 3:1 against their background in both schemes (WCAG AA). `tests/tokens.test.mjs` holds the pair table; a new pair gets a line there.
+- `--accent` is for text and rings; filled buttons with white text (Now, Share, plus) use `--accent-fill`.
+- Every control is at least 44x44 px at 390 px width. A small control keeps its look inside a 44 px box: a transparent border with `background-clip: padding-box`
+  and a negative margin so the layout does not move. Later rules set `background-color`, never the `background` shorthand (it resets the clip).
+  `position: relative` keeps the box on top where it reaches over text next to it.
+- Sizes need a browser: check at 390x844 with touch, light and dark, live, slider at 03:00, one row swiped open, and the Add sheet open.
 
 ## Deploy
 
@@ -81,3 +91,6 @@ This section is the decision record (no docs folder, see exemptions). Newest las
 - 11 Dec 2026: the CSP is the central header set's meta tag (correction run C3); `nosniff` and frame protection need real
   headers, which GitHub Pages does not send.
 - 11 Dec 2026: the iOS project is retired and its GitHub repo archived; `data.js` is the master zone catalogue.
+- 11 Dec 2026: colour tokens darkened to pass WCAG AA in both schemes, and every control given a 44 px target with the look kept
+  (audit TZ-UX-2, TZ-UX-4). A repair, not a restyle: iOS blue `#007aff` became `#0062cc`. `tests/tokens.test.mjs` is plain
+  JavaScript with JSDoc and `// @ts-check` (C12 pending).
