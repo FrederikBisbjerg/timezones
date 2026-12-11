@@ -196,9 +196,43 @@
     return (m[1] === "+" ? 1 : -1) * (Number(m[2]) * 60 + Number(m[3] || 0)) || 0; // "|| 0": no -0 for "gmt-0"
   }
 
+  /**
+   * Start minutes of the slider steps of one day, read in `anchor`, at which every zone is in working hours
+   * ("work" in dayPart). The steps follow the wall clock in `anchor`, as the slider does.
+   * @param {string} date "YYYY-MM-DD" as read on a clock in `anchor`
+   * @param {string} anchor IANA zone the slider follows
+   * @param {string[]} zones every zone on screen
+   * @param {number} [step] minutes per slider step
+   * @returns {number[]}
+   */
+  function sharedWorkSteps(date, anchor, zones, step = 15) {
+    const out = [];
+    for (let m = 0; m < 1440; m += step) {
+      const t = wallToInstant(`${date}T${pad(Math.floor(m / 60))}:${pad(m % 60)}`, anchor);
+      if (zones.every((z) => dayPart(t, z) === "work")) out.push(m);
+    }
+    return out;
+  }
+
+  /**
+   * Consecutive steps joined into [start, end) minute ranges.
+   * @param {number[]} steps sorted start minutes
+   * @param {number} [step] minutes per slider step
+   * @returns {Array<[number, number]>}
+   */
+  function stepRuns(steps, step = 15) {
+    /** @type {Array<[number, number]>} */
+    const runs = [];
+    for (const m of steps) {
+      const last = runs[runs.length - 1];
+      if (last && last[1] === m) last[1] = m + step; else runs.push([m, m + step]);
+    }
+    return runs;
+  }
+
   const api = {
     partsIn, offsetMinutes, pad, wallToInstant, instantToWall, dayOffset, hoursLabel, gmtLabel, differenceLabel,
-    isValidZone, formatter, timeText, dayText, deviceUses24h, dayPart, offsetQuery,
+    isValidZone, formatter, timeText, dayText, deviceUses24h, dayPart, offsetQuery, sharedWorkSteps, stepRuns,
   };
   // Globals for app.js, set as plain properties rather than top-level declarations: right after a deploy a
   // browser can still hold the older app.js, which declares these same names, and must be able to run it.

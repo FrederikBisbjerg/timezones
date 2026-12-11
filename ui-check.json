@@ -1,28 +1,144 @@
 {
   "contrast": {
-    "css": ["index.html"],
-    "themes": [{ "name": "light" }, { "name": "dark", "media": "prefers-color-scheme: dark" }],
+    "css": [
+      "index.html"
+    ],
+    "themes": [
+      {
+        "name": "light"
+      },
+      {
+        "name": "dark",
+        "media": "prefers-color-scheme: dark"
+      }
+    ],
     "pairs": [
-      { "text": "--text", "on": ["--bg", "--card", "--anchor", "--field"], "what": "titles, names, times, steps" },
-      { "text": "--muted", "on": ["--bg", "--card", "--anchor"], "what": "offsets, dates, scale, caption, foot, hint" },
-      { "text": "--accent", "on": ["--bg", "--card"], "what": "Add link, 12/24 link, selected time field" },
-      { "text": "--orange", "on": ["--card"], "what": "day offset (+1d)" },
-      { "text": "--green", "on": ["--field"], "what": "Live" },
-      { "text": "#ffffff", "on": ["--accent-fill"], "what": "Now, Share, plus" },
-      { "text": "#ffffff", "on": ["--red"], "what": "Delete" },
-      { "text": "--sun", "on": ["--card", "--anchor"], "min": 3, "what": "sun icon" },
-      { "text": "--dusk", "on": ["--card", "--anchor"], "min": 3, "what": "horizon icon" },
-      { "text": "--night", "on": ["--card", "--anchor"], "min": 3, "what": "moon icon" },
-      { "text": "--accent", "on": ["--card"], "min": 3, "what": "focus ring, time field ring" }
+      {
+        "text": "--text",
+        "on": [
+          "--bg",
+          "--card",
+          "--anchor",
+          "--field"
+        ],
+        "what": "titles, names, times, steps"
+      },
+      {
+        "text": "--muted",
+        "on": [
+          "--bg",
+          "--card",
+          "--anchor"
+        ],
+        "what": "offsets, dates, scale, caption, foot, hint"
+      },
+      {
+        "text": "--accent",
+        "on": [
+          "--bg",
+          "--card"
+        ],
+        "what": "Add link, 12/24 link, selected time field"
+      },
+      {
+        "text": "--orange",
+        "on": [
+          "--card"
+        ],
+        "what": "day offset (+1d)"
+      },
+      {
+        "text": "--green",
+        "on": [
+          "--field"
+        ],
+        "what": "Live"
+      },
+      {
+        "text": "--green",
+        "on": [
+          "--card"
+        ],
+        "min": 3,
+        "what": "working-hours band under the slider"
+      },
+      {
+        "text": "#ffffff",
+        "on": [
+          "--accent-fill"
+        ],
+        "what": "Now, Share, plus"
+      },
+      {
+        "text": "#ffffff",
+        "on": [
+          "--red"
+        ],
+        "what": "Delete"
+      },
+      {
+        "text": "--sun",
+        "on": [
+          "--card",
+          "--anchor"
+        ],
+        "min": 3,
+        "what": "sun icon"
+      },
+      {
+        "text": "--dusk",
+        "on": [
+          "--card",
+          "--anchor"
+        ],
+        "min": 3,
+        "what": "horizon icon"
+      },
+      {
+        "text": "--night",
+        "on": [
+          "--card",
+          "--anchor"
+        ],
+        "min": 3,
+        "what": "moon icon"
+      },
+      {
+        "text": "--accent",
+        "on": [
+          "--card"
+        ],
+        "min": 3,
+        "what": "focus ring, time field ring"
+      }
     ]
   },
   "tapSize": {
     "serve": ".",
-    "widths": [360, 390],
+    "widths": [
+      360,
+      390
+    ],
     "states": [
-      { "name": "start" },
-      { "name": "another day", "steps": [{ "click": "[data-act=\"day\"]" }] },
-      { "name": "Add sheet open", "steps": [{ "click": "[data-act=\"add\"]" }] }
+      {
+        "name": "start"
+      },
+      {
+        "name": "another day",
+        "steps": [
+          {
+            "click": "[data-act=\"day\"]"
+          }
+        ]
+      },
+      {
+        "name": "Add sheet open",
+        "steps": [
+          {
+            "click": "[data-act=\"add\"]"
+          }
+        ]
+      }
     ]
   }
 }
