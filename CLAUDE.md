@@ -2,6 +2,7 @@
 
 A small installable web app (PWA) that compares time zones and converts a time between them.
 Live at https://frederikbisbjerg.github.io/timezones/ (GitHub Pages). The iOS app was cancelled on 11 Dec 2026; this web app replaces it.
+The retired iOS project is archived on GitHub (private, read-only); nothing here depends on it, and `data.js` is the only zone catalogue.
 Plain HTML, CSS and JavaScript: no build step, no runtime dependencies. Node 24 runs the checks only.
 
 ## Files
@@ -17,6 +18,7 @@ Plain HTML, CSS and JavaScript: no build step, no runtime dependencies. Node 24 
 | `tests/` | `node --test` files, found by glob: `time.test.mjs` (edge cases, round trips), `site.test.mjs` (worker, files, zones, CSP, sizes) |
 | `.github/workflows/check.yml` | `npm run check` on every push; deploy to Pages from `main` after the check passes |
 | `scripts/hooks/pre-push` | Opt-in pre-push gate (`npm run hooks:install`) |
+| `.claude/launch.json` | Local preview server for Claude Code (`timezones-web`, port 8765) |
 
 ## Helpers in time.js
 
@@ -57,7 +59,8 @@ Search here before writing a date or time helper.
 
 - `npm run check`: all tests (Node built-in runner, no install needed). Must pass before every push.
 - `npm run hooks:install`: once per clone, runs the check before each push.
-- Local preview: `python3 -m http.server 8765` in the repo root, then open http://localhost:8765/ (the worker needs http, not `file://`).
+- Local preview: `python3 -m http.server 8765` in the repo root (or `timezones-web` in `.claude/launch.json`), then open http://localhost:8765/
+  (the worker needs http, not `file://`).
 - Offline check: load the page, switch the browser offline (DevTools, Network, Offline), reload.
 
 ## Agreed exemptions from the coding standard
@@ -77,3 +80,4 @@ This section is the decision record (no docs folder, see exemptions). Newest las
   with the older `app.js` a browser can still hold right after a deploy ("already declared"), which left the page blank.
 - 11 Dec 2026: the CSP is the central header set's meta tag (correction run C3); `nosniff` and frame protection need real
   headers, which GitHub Pages does not send.
+- 11 Dec 2026: the iOS project is retired and its GitHub repo archived; `data.js` is the master zone catalogue.

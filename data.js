@@ -1,4 +1,4 @@
-// Generated from the iOS app's ZoneCatalog.swift
+// Master table of zones, cities and countries for the app: edit it here. It began as a copy of the retired iOS app's catalogue.
 const ZONES = [
 { "name": "Eastern Time", "detail": "US & Canada", "zoneID": "America/New_York", "keywords": ["ET", "EST", "EDT"] },
 { "name": "Central Time", "detail": "US & Canada", "zoneID": "America/Chicago", "keywords": ["CT", "CST", "CDT"] },
