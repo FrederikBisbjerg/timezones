@@ -1,112 +1,16 @@
 "use strict";
 
-// ---------- Time maths ----------
+// Time maths (partsIn, wallToInstant, timeText, ...) live in time.js, loaded before this file.
 
-const partsFormatters = new Map();
-
-/** Wall-clock parts of an instant in a zone. */
-function partsIn(date, zone) {
-  let f = partsFormatters.get(zone);
-  if (!f) {
-    f = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit",
-    });
-    partsFormatters.set(zone, f);
-  }
-  const o = {};
-  for (const p of f.formatToParts(date)) o[p.type] = p.value;
-  return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second };
-}
-
-/** Minutes a zone is ahead of UTC at an instant. */
-function offsetMinutes(date, zone) {
-  const p = partsIn(date, zone);
-  const asUTC = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
-  return Math.round((asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
-}
-
-const pad = (n) => String(n).padStart(2, "0");
-
-/** "2026-11-11T16:07" as read on a clock in `zone` -> the instant it refers to. */
-function wallToInstant(wall, zone) {
-  const [Y, M, D, h, mi] = wall.match(/\d+/g).map(Number);
-  const guess = Date.UTC(Y, M - 1, D, h, mi);
-  // The zone's offset a day either side; they differ only around a clock change.
-  const before = offsetMinutes(new Date(guess - 86400000), zone);
-  const after = offsetMinutes(new Date(guess + 86400000), zone);
-  const first = new Date(guess - before * 60000);
-  if (before === after || instantToWall(first, zone) === wall.slice(0, 16)) return first;
-  const second = new Date(guess - after * 60000);
-  if (instantToWall(second, zone) === wall.slice(0, 16)) return second;
-  return first; // a time skipped by the clocks going forward: move it forward, as iOS does
-}
-
-function instantToWall(date, zone) {
-  const p = partsIn(date, zone);
-  return `${p.y}-${pad(p.m)}-${pad(p.d)}T${pad(p.h)}:${pad(p.mi)}`;
-}
-
-/** Calendar days between the date in `zone` and the date in `source` at one instant. */
-function dayOffset(date, zone, source) {
-  const a = partsIn(date, zone), b = partsIn(date, source);
-  return Math.round((Date.UTC(a.y, a.m - 1, a.d) - Date.UTC(b.y, b.m - 1, b.d)) / 86400000);
-}
-
-function hoursLabel(minutes) {
-  const abs = Math.abs(minutes), h = Math.floor(abs / 60), m = abs % 60;
-  return m === 0 ? `${h}` : `${h}:${pad(m)}`;
-}
-
-function gmtLabel(date, zone) {
-  const off = offsetMinutes(date, zone);
-  return off === 0 ? "GMT" : `GMT${off < 0 ? "-" : "+"}${hoursLabel(off)}`;
-}
-
-function differenceLabel(date, zone, source, sourceName) {
-  const diff = offsetMinutes(date, zone) - offsetMinutes(date, source);
-  if (diff === 0) return `same as ${sourceName}`;
-  return `${hoursLabel(diff)}h ${diff > 0 ? "ahead of" : "behind"} ${sourceName}`;
-}
-
-function isValidZone(zone) {
-  try { new Intl.DateTimeFormat("en-US", { timeZone: zone }); return true; } catch { return false; }
-}
-
-const textFormatters = new Map();
-function formatter(kind, zone, options) {
-  const key = kind + "|" + zone;
-  let f = textFormatters.get(key);
-  if (!f) { f = new Intl.DateTimeFormat(undefined, { timeZone: zone, ...options }); textFormatters.set(key, f); }
-  return f;
-}
-/** "4:00 PM" or "16:00", following the 12/24-hour setting ("auto" uses the device's own). */
-function timeText(date, zone, clock = "auto") {
-  const options = clock === "24" ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
-    : clock === "12" ? { hour: "numeric", minute: "2-digit", hour12: true }
-    : { hour: "numeric", minute: "2-digit" };
-  return formatter("time" + clock, zone, options).format(date);
-}
-function dayText(date, zone) {
-  return formatter("day", zone, { weekday: "short", day: "numeric", month: "short" }).format(date);
-}
-/** Whether the device's own format is 24-hour. */
-function deviceUses24h() {
-  return !/[AP]M/i.test(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).format(new Date(2020, 0, 1, 15)));
-}
-
-/** "work" 09:00-17:59, "edge" 07:00-08:59 and 18:00-21:59, otherwise "night". */
-function dayPart(date, zone) {
-  const h = partsIn(date, zone).h;
-  if (h >= 9 && h < 18) return "work";
-  if ((h >= 7 && h < 9) || (h >= 18 && h < 22)) return "edge";
-  return "night";
-}
 const DAY_PART_LABEL = { work: "daytime, working hours", edge: "early morning or evening", night: "night" };
 // Sun = working hours, sun on the horizon = early or late, moon = night.
 const DAY_PART_ICON = {
-  work: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
-  edge: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 16.5a5.2 5.2 0 0 1 10.4 0z" fill="currentColor"/><path d="M3 20h18M12 5v3M3.6 16.5h1.6M18.8 16.5h1.6M6 9.6l1.8 1.8M18 9.6l-1.8 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+  work: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/>'
+    + '<path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"'
+    + ' stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+  edge: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 16.5a5.2 5.2 0 0 1 10.4 0z" fill="currentColor"/>'
+    + '<path d="M3 20h18M12 5v3M3.6 16.5h1.6M18.8 16.5h1.6M6 9.6l1.8 1.8M18 9.6l-1.8 1.8"'
+    + ' stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
   night: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z" fill="currentColor"/></svg>',
 };
 

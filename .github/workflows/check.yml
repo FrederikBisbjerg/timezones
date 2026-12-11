@@ -1,0 +1,54 @@
+# Check gate and deploy (coding standard rule 13). `npm run check` runs on every branch push; the site is
+# deployed to GitHub Pages only from main and only after the check passes. Pages source: "GitHub Actions"
+# (set 11 Dec 2026; to reverse, see CLAUDE.md). The repo is public, so these runs cost no Actions minutes.
+name: check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    # Pull requests from branches of this repo are already checked by their push run.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm run check
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      # Publish the site files only: no tests, docs or scripts on the live site.
+      - name: Collect the site files
+        run: |
+          mkdir _site
+          cp index.html manifest.webmanifest *.js _site/
+          cp -R icons _site/
+          ls -R _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,7 +1,7 @@
 // Keeps the app working offline. Never leave this file empty.
 // Raise VERSION when FILES changes: VERSION is the cache name, and the activate step deletes every other cache.
-const VERSION = "tz-v4";
-const FILES = ["./", "index.html", "app.js", "data.js", "manifest.webmanifest",
+const VERSION = "tz-v5";
+const FILES = ["./", "index.html", "time.js", "app.js", "data.js", "manifest.webmanifest",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-64.png"];
 
 self.addEventListener("install", (e) => {

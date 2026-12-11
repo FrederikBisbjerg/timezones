@@ -1,0 +1,10 @@
+#!/bin/sh
+# Opt-in pre-push gate (coding standard rule 14). Installed per clone with `npm run hooks:install`; never automatic.
+# Runs the same `npm run check` as CI; a failing check stops the push. Skip once with `git push --no-verify`.
+# Any pre-push hook in the clone's own .git/hooks still runs first.
+common=$(git rev-parse --git-common-dir)
+if [ -x "$common/hooks/pre-push" ]; then
+  "$common/hooks/pre-push" "$@" || exit $?
+fi
+echo "pre-push: npm run check"
+npm run check --silent || { echo "pre-push: check failed; push stopped (git push --no-verify to skip)"; exit 1; }
