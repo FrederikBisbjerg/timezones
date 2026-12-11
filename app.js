@@ -138,13 +138,15 @@ function isIOS() {
 function rowHTML(r, index) {
   const i = index - 1; // index into state.places
   const isAnchor = r.key === anchorRow().key;
-  const time = isAnchor
-    ? `<input class="time timein" type="time" step="60" aria-label="Time in ${esc(r.name)}">`
-    : `<button class="time" data-act="settime" aria-label="Set the time in ${esc(r.name)}"></button>`;
+  // On the other rows, time and day together are one button, so the target is 44 px tall.
+  const right = isAnchor
+    ? `<div class="right"><input class="time timein" type="time" step="60" aria-label="Time in ${esc(r.name)}"><div class="day"></div></div>`
+    : `<button class="right" data-act="settime" aria-label="Set the time in ${esc(r.name)}" aria-describedby="t${index} d${index}">
+      <span class="time" id="t${index}"></span><span class="day" id="d${index}"></span></button>`;
   const row = `<div class="row zone${isAnchor ? " anchor" : ""}" data-key="${esc(r.key)}" data-act="anchor">
     <span class="part" role="img"></span>
     <div class="grow"><div class="name">${esc(r.name)}</div><div class="sub"></div></div>
-    <div class="right">${time}<div class="day"></div></div>
+    ${right}
   </div>`;
   if (r.mine) return `<div class="swipe">${row}</div>`;
   // Swiping a saved place left reveals these, as in iOS lists.
