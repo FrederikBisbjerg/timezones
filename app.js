@@ -48,6 +48,12 @@ const CATALOG_CITIES = (() => {
 function search(raw) {
   const q = fold(raw.trim());
   if (!q) return [];
+  // "GMT+5", "UTC-3", "utc+5:30": every zone and city at that offset right now.
+  const minutes = offsetQuery(q);
+  if (minutes !== null) {
+    const now = new Date();
+    return [...CATALOG_ZONES, ...CATALOG_CITIES].filter((e) => offsetMinutes(now, e.zoneID) === minutes);
+  }
   const scored = [];
   for (const e of [...CATALOG_ZONES, ...CATALOG_CITIES]) {
     const name = fold(e.name), keys = e.keywords.map(fold);
@@ -67,6 +73,7 @@ function search(raw) {
 
 const STORE_KEY = "timezones.places.v1";
 const CLOCK_KEY = "timezones.clock.v1";
+const HINT_KEY = "timezones.hint.v1"; // "dismissed" once the install hint is closed
 const LOCAL = "local";
 const DEFAULTS = ["Europe/Copenhagen", "Europe/London", "America/New_York", "Asia/Dubai", "Asia/Singapore"];
 const STEP = 15; // slider step, minutes
@@ -90,6 +97,9 @@ function loadClock() {
   try { v = localStorage.getItem(CLOCK_KEY); } catch { /* ignore */ }
   return v === "12" || v === "24" ? v : "auto";
 }
+function loadHintDismissed() {
+  try { return localStorage.getItem(HINT_KEY) === "dismissed"; } catch { return false; }
+}
 
 const placeId = (p) => p.name + "|" + p.zoneID;
 
@@ -100,7 +110,7 @@ const state = {
   anchorKey: LOCAL,     // the row whose clock the slider and date move
   clock: loadClock(),   // "auto" | "12" | "24"
   openKey: null,       // the row currently swiped open, if any
-  hintDismissed: false,
+  hintDismissed: loadHintDismissed(),
 };
 
 /** Every row on screen: the device's own zone first, then the saved places. */
@@ -392,7 +402,7 @@ app.addEventListener("click", (e) => {
     case "up": if (i > 0) { state.places.splice(i - 1, 0, state.places.splice(i, 1)[0]); savePlaces(); } break;
     case "down": if (i < state.places.length - 1) { state.places.splice(i + 1, 0, state.places.splice(i, 1)[0]); savePlaces(); } break;
     case "add": openSheet(); return;
-    case "hint": state.hintDismissed = true; break;
+    case "hint": state.hintDismissed = true; save(HINT_KEY, "dismissed"); break;
   }
   render();
 });
@@ -448,10 +458,16 @@ function openSheet() {
   q.value = "";
   renderResults();
   document.body.classList.add("sheet-open");
+  app.inert = true; // the page behind the sheet takes no focus or taps
   results.scrollTop = 0;
   q.focus();
 }
-function closeSheet() { document.body.classList.remove("sheet-open"); q.blur(); }
+function closeSheet() {
+  if (!document.body.classList.contains("sheet-open")) return;
+  document.body.classList.remove("sheet-open");
+  app.inert = false;
+  $('[data-act="add"]', app).focus(); // back where the sheet was opened
+}
 
 q.addEventListener("input", renderResults);
 document.getElementById("cancel").addEventListener("click", closeSheet);
@@ -462,8 +478,8 @@ results.addEventListener("click", (e) => {
   if (!el || el.disabled) return;
   state.places.push({ name: el.dataset.name, zoneID: el.dataset.zone });
   savePlaces();
+  render(); // before closing, so focus returns to the new Add button
   closeSheet();
-  render();
 });
 
 // ---------- Keeping the clock live ----------

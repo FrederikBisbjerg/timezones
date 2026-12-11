@@ -185,9 +185,20 @@
     return "night";
   }
 
+  /**
+   * The offset a search like "GMT+5", "UTC-3" or "utc+5:30" asks for, in minutes ahead of UTC.
+   * @param {string} text search text, lower case
+   * @returns {number | null} null when the text is not an offset
+   */
+  function offsetQuery(text) {
+    const m = text.trim().match(/^(?:gmt|utc)\s*([+\-−])\s*(\d{1,2})(?::?(\d{2}))?$/);
+    if (!m || Number(m[3] || 0) >= 60) return null;
+    return (m[1] === "+" ? 1 : -1) * (Number(m[2]) * 60 + Number(m[3] || 0)) || 0; // "|| 0": no -0 for "gmt-0"
+  }
+
   const api = {
     partsIn, offsetMinutes, pad, wallToInstant, instantToWall, dayOffset, hoursLabel, gmtLabel, differenceLabel,
-    isValidZone, formatter, timeText, dayText, deviceUses24h, dayPart,
+    isValidZone, formatter, timeText, dayText, deviceUses24h, dayPart, offsetQuery,
   };
   // Globals for app.js, set as plain properties rather than top-level declarations: right after a deploy a
   // browser can still hold the older app.js, which declares these same names, and must be able to run it.

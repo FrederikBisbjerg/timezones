@@ -15,7 +15,7 @@ Plain HTML, CSS and JavaScript: no build step, no runtime dependencies. Node 24 
 | `data.js` | Master table of zones, cities and countries, one entry per line (names and IANA zone IDs only) |
 | `sw.js` | Service worker: keeps the installed app working offline |
 | `manifest.webmanifest`, `icons/` | Install name and icons |
-| `tests/` | `node --test` files, found by glob: `time.test.mjs` (edge cases, round trips), `site.test.mjs` (worker, files, zones, CSP, sizes), `tokens.test.mjs` (colour contrast) |
+| `tests/` | `node --test` files, found by glob: `time.test.mjs` (edge cases, round trips), `site.test.mjs` (worker, files, zones, CSP, sizes), `tokens.test.mjs` (colour contrast), `search.test.mjs` (offset search, keywords) |
 | `.github/workflows/check.yml` | `npm run check` on every push; deploy to Pages from `main` after the check passes |
 | `scripts/hooks/pre-push` | Opt-in pre-push gate (`npm run hooks:install`) |
 | `.claude/launch.json` | Local preview server for Claude Code (`timezones-web`, port 8765) |
@@ -33,6 +33,7 @@ Search here before writing a date or time helper.
 | `hoursLabel`, `gmtLabel`, `differenceLabel` | `"1:30"`, `"GMT+5:45"`, `"3h ahead of Dubai"` |
 | `timeText`, `dayText`, `deviceUses24h` | Clock and day text in the device locale, 12/24-hour aware |
 | `dayPart(date, zone)` | `"work"`, `"edge"` or `"night"` for the sun and moon icons |
+| `offsetQuery(text)` | Minutes asked for by a search like `"gmt+5"` or `"utc-3:30"`; `null` for any other text |
 | `isValidZone(zone)` | Whether the browser knows the zone ID |
 | `pad`, `formatter` | Two-digit pad; cached `Intl.DateTimeFormat` |
 
@@ -46,6 +47,7 @@ Search here before writing a date or time helper.
   The tag is the central header set's output: `cspMetaTag(buildCsp({ 'style-src': ["'unsafe-inline'"] }))` from the project template's
   `src/lib/security-headers.ts`. A meta tag always enforces and cannot carry `frame-ancestors`; test any change in a browser.
 - Code files: under 600 lines and 40 KB, no line over 200 characters (checked by the site test).
+- Saved in `localStorage`: `timezones.places.v1` (the cities), `timezones.clock.v1` (12/24-hour choice), `timezones.hint.v1` (install hint closed).
 - The repo is public: no private path, private repo name, Apple team or bundle ID, or personal detail in files, commit messages or pull request text.
 
 ## Design rules
@@ -94,3 +96,6 @@ This section is the decision record (no docs folder, see exemptions). Newest las
 - 11 Dec 2026: colour tokens darkened to pass WCAG AA in both schemes, and every control given a 44 px target with the look kept
   (audit TZ-UX-2, TZ-UX-4). A repair, not a restyle: iOS blue `#007aff` became `#0062cc`. `tests/tokens.test.mjs` is plain
   JavaScript with JSDoc and `// @ts-check` (C12 pending).
+- 11 Dec 2026: the Add sheet makes the page behind it `inert` instead of trapping focus in code; Safari before 15.5 keeps
+  the old behaviour. Focus returns to the Add button on close (audit TZ-UX-8). `tests/search.test.mjs` is plain JavaScript
+  with JSDoc and `// @ts-check` (C12 pending).
