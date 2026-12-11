@@ -41,6 +41,8 @@ Search here before writing a date or time helper.
 - Time offsets always come from `Intl.DateTimeFormat`; never type an offset into `data.js` or the code.
 - Dynamic text goes through `esc()` in `app.js` before it reaches `innerHTML`.
 - The CSP allows scripts from the site only: no inline `<script>`, no `onclick=`-style attributes, no `eval`. Use `addEventListener`.
+  The tag is the central header set's output: `cspMetaTag(buildCsp({ 'style-src': ["'unsafe-inline'"] }))` from the project template's
+  `src/lib/security-headers.ts`. A meta tag always enforces and cannot carry `frame-ancestors`; test any change in a browser.
 - Code files: under 600 lines and 40 KB, no line over 200 characters (checked by the site test).
 - The repo is public: no private path, private repo name, Apple team or bundle ID, or personal detail in files, commit messages or pull request text.
 
@@ -63,3 +65,15 @@ Search here before writing a date or time helper.
 No TypeScript, Biome, `src/lib` skeleton or docs folder for this no-build app; this file is the only documentation.
 New code files are plain JavaScript with JSDoc and `// @ts-check` until the standard's TypeScript rule for no-build apps is settled (correction run C12, 11 Dec 2026).
 `time.js` is the shared-helper file in place of `src/lib/`.
+
+## Decisions
+
+This section is the decision record (no docs folder, see exemptions). Newest last.
+
+- 11 Dec 2026: `sw.js` restored as network-first (not cache-first): online users always get the newest version.
+- 11 Dec 2026: Pages source switched to "GitHub Actions" so the deploy runs only after `npm run check`; reversible (see Deploy).
+- 11 Dec 2026: the deploy publishes the site files only, not the whole repo, so docs, tests and scripts stay off the live site.
+- 11 Dec 2026: `time.js` keeps its helpers in a function scope and sets them on `globalThis`. Top-level declarations clashed
+  with the older `app.js` a browser can still hold right after a deploy ("already declared"), which left the page blank.
+- 11 Dec 2026: the CSP is the central header set's meta tag (correction run C3); `nosniff` and frame protection need real
+  headers, which GitHub Pages does not send.
