@@ -189,7 +189,6 @@ function render() {
       <div class="band" id="band" aria-hidden="true"></div>
       <div class="ticks">${ticks.map((t) => `<span>${t}</span>`).join("")}</div>
       <div class="caption" id="anchorLabel"></div>
-      <div class="caption" id="workLabel"></div>
     </div>
 
     <div class="card list">${rows.map((r, n) => rowHTML(r, n)).join("")}
@@ -214,7 +213,7 @@ function render() {
 }
 
 const bandCache = { key: "", runs: /** @type {Array<[number, number]>} */ ([]) };
-/** Marks on the slider the steps at which every city is in working hours, and names them in a caption. */
+/** Marks on the slider the steps at which every city is in working hours (no caption, by choice of 12 Dec 2026). */
 function updateBand(t, anchor, rows) {
   const date = instantToWall(t, anchor.zone).slice(0, 10);
   const key = [date, anchor.zone, ...rows.map((r) => r.zone)].join("|");
@@ -230,12 +229,6 @@ function updateBand(t, anchor, rows) {
     return `transparent ${from}, var(--green) ${from} ${to}, transparent ${to}`;
   });
   $("#band").style.backgroundImage = stops.length ? `linear-gradient(90deg, ${stops.join(", ")})` : "none";
-  const at = (m) => wallToInstant(`${date}T${pad(Math.floor(m / 60))}:${pad(m % 60)}`, anchor.zone);
-  const text = (d) => timeText(d, anchor.zone, state.clock);
-  const span = ([a, b]) => `${text(at(a))} to ${text(new Date(at(b - STEP).getTime() + STEP * 60000))}`; // end = last step + 15 min
-  $("#workLabel").textContent = runs.length
-    ? `All in working hours: ${runs.map(span).join(" and ")}`
-    : "No shared working hours on this day";
 }
 
 function update(fromSlider = false) {

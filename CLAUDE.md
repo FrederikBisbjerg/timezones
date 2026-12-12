@@ -35,7 +35,7 @@ Search here before writing a date or time helper.
 | `timeText`, `dayText`, `deviceUses24h` | Clock and day text in the device locale, 12/24-hour aware |
 | `dayPart(date, zone)` | `"work"`, `"edge"` or `"night"` for the sun and moon icons |
 | `sharedWorkSteps(date, anchor, zones, step)` | Slider steps of a day (on `anchor`'s clock) at which every zone is in working hours |
-| `stepRuns(steps, step)` | Those steps joined into `[start, end)` minute ranges, for the band and its caption |
+| `stepRuns(steps, step)` | Those steps joined into `[start, end)` minute ranges, for the band under the slider (no caption line: owner's choice, 12 Dec 2026) |
 | `offsetQuery(text)` | Minutes asked for by a search like `"gmt+5"` or `"utc-3:30"`; `null` for any other text |
 | `isValidZone(zone)` | Whether the browser knows the zone ID |
 | `pad`, `formatter` | Two-digit pad; cached `Intl.DateTimeFormat` |
