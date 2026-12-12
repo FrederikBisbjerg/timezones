@@ -7,4 +7,7 @@ if [ -x "$common/hooks/pre-push" ]; then
   "$common/hooks/pre-push" "$@" || exit $?
 fi
 echo "pre-push: npm run check"
+# Git runs hooks with GIT_DIR and other repository variables set; clear them so a check that runs git in a test
+# folder cannot act on this repository (C2 follow-up, 12 Dec 2026).
+unset $(git rev-parse --local-env-vars)
 npm run check --silent || { echo "pre-push: check failed; push stopped (git push --no-verify to skip)"; exit 1; }
