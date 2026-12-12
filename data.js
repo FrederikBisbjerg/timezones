@@ -78,6 +78,7 @@ const EXTRA_CITIES = [
 { "name": "Brasília", "detail": "Brazil", "zoneID": "America/Sao_Paulo" },
 { "name": "Medellín", "detail": "Colombia", "zoneID": "America/Bogota" },
 { "name": "Guadalajara", "detail": "Mexico", "zoneID": "America/Mexico_City" },
+{ "name": "Copenhagen", "detail": "Denmark", "zoneID": "Europe/Copenhagen", "keywords": ["København", "Kobenhavn"] },
 { "name": "Aarhus", "detail": "Denmark", "zoneID": "Europe/Copenhagen" },
 { "name": "Odense", "detail": "Denmark", "zoneID": "Europe/Copenhagen" },
 { "name": "Aalborg", "detail": "Denmark", "zoneID": "Europe/Copenhagen" },
