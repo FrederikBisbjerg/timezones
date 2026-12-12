@@ -186,6 +186,7 @@ function render() {
         <button class="now" data-act="now" id="nowBtn"></button>
       </div>
       <input class="slider" id="slider" type="range" min="0" max="${1440 - STEP}" step="${STEP}" aria-label="Time of day">
+      <div class="band" id="band" aria-hidden="true"></div>
       <div class="ticks">${ticks.map((t) => `<span>${t}</span>`).join("")}</div>
       <div class="caption" id="anchorLabel"></div>
     </div>
@@ -211,6 +212,25 @@ function render() {
   update();
 }
 
+const bandCache = { key: "", runs: /** @type {Array<[number, number]>} */ ([]) };
+/** Marks on the slider the steps at which every city is in working hours (no caption, by choice of 12 Dec 2026). */
+function updateBand(t, anchor, rows) {
+  const date = instantToWall(t, anchor.zone).slice(0, 10);
+  const key = [date, anchor.zone, ...rows.map((r) => r.zone)].join("|");
+  if (key !== bandCache.key) { // 96 steps times the cities: only when the day, the cities or the selected city change
+    bandCache.key = key;
+    bandCache.runs = stepRuns(sharedWorkSteps(date, anchor.zone, rows.map((r) => r.zone), STEP), STEP);
+  }
+  const runs = bandCache.runs;
+  // The band runs between the thumb's two end positions; each step covers half a step either side.
+  const pct = (m) => `${(Math.min(Math.max(m, 0), 1440 - STEP) / (1440 - STEP) * 100).toFixed(2)}%`;
+  const stops = runs.map(([a, b]) => {
+    const from = pct(a - STEP / 2), to = pct(b - STEP / 2);
+    return `transparent ${from}, var(--green) ${from} ${to}, transparent ${to}`;
+  });
+  $("#band").style.backgroundImage = stops.length ? `linear-gradient(90deg, ${stops.join(", ")})` : "none";
+}
+
 function update(fromSlider = false) {
   const t = currentInstant();
   const rows = allRows();
@@ -228,6 +248,7 @@ function update(fromSlider = false) {
   const slider = $("#slider");
   if (!fromSlider) slider.value = anchorParts.h * 60 + anchorParts.mi;
   slider.setAttribute("aria-valuetext", `${timeText(t, anchor.zone, state.clock)} in ${anchor.name}`);
+  updateBand(t, anchor, rows);
 
   for (const r of rows) {
     const el = app.querySelector(`.zone[data-key="${CSS.escape(r.key)}"]`);
